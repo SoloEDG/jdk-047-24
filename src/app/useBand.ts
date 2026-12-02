@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { BandDocument, CellEvent, Grid, Note } from '../shared/types';
+import type { BandDocument, CellEvent, Grid, Note, PerformanceRehearsal } from '../shared/types';
 import { copyDocument } from '../shared/copy';
 import { defaultRule } from '../features/rules';
 import { makePattern } from '../features/grid';
@@ -14,7 +14,8 @@ export function useBand() {
   const [generation, setGeneration] = useState(0);
   const [events, setEvents] = useState<CellEvent[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
-  const current = useRef({ document, grid, generation });
+  const current = useRef<{ document: BandDocument; grid: Grid; generation: number; rehearsalSnapshot: PerformanceRehearsal | null }>({ document, grid, generation, rehearsalSnapshot: null });
+  function attachSnapshot(snapshot: PerformanceRehearsal | null) { current.current.rehearsalSnapshot = snapshot; }
   function updateDocument(next: BandDocument) {
     current.current.document = next;
     setDocument(next);
@@ -31,5 +32,5 @@ export function useBand() {
     setEvents([]);
     setNotes([]);
   }
-  return { document, grid, generation, events, notes, current, updateDocument, updateGrid, setEvents, setNotes, restore };
+  return { document, grid, generation, events, notes, current, updateDocument, updateGrid, setEvents, setNotes, restore, attachSnapshot };
 }

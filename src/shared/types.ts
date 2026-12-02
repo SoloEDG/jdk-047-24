@@ -30,6 +30,26 @@ export interface Note {
   gain: number;
   duration: number;
 }
+export interface SeedConstraint {
+  id: string;
+  kind: 'exact' | 'twin';
+  cells: number[];
+  count: number;
+}
+export interface SeedReveal { index: number; value: 0 | 1 }
+/** 录制时随演出保存的排练条件：原始未知条件 + 最终选中的完整初态。 */
+export interface PerformanceRehearsal {
+  /** 最初的未知条件快照（含 -1）。 */
+  originInitial: number[];
+  constraints: SeedConstraint[];
+  horizon: number;
+  rule: Rule;
+  voices: Voice[];
+  rhythm: Rhythm;
+  /** 最终选中的完整初态（0/1）。 */
+  seed: Grid;
+  reveals: SeedReveal[];
+}
 export interface PerformanceFrame {
   generation: number;
   input: Grid;
@@ -45,6 +65,8 @@ export interface Performance {
   created: string;
   size: number;
   frames: PerformanceFrame[];
+  /** 从排练中录制时存在；重放前据此核实初态属于原排练集合。 */
+  rehearsal?: PerformanceRehearsal;
 }
 export interface Evolution {
   grid: Grid;
